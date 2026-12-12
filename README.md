@@ -1,22 +1,23 @@
 ![banner](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/banner/README.png)
 
 # JOPLIN
-![size](https://img.shields.io/badge/image_size-490MB-green?color=%2338ad2d)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)![pulls](https://img.shields.io/docker/pulls/11notes/joplin?color=2b75d6)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)[<img src="https://img.shields.io/github/issues/11notes/docker-joplin?color=7842f5">](https://github.com/11notes/docker-joplin/issues)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)![swiss_made](https://img.shields.io/badge/Swiss_Made-FFFFFF?labelColor=FF0000&logo=data:image/svg%2bxml;base64,PHN2ZyB2ZXJzaW9uPSIxIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDMyIDMyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxyZWN0IHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0idHJhbnNwYXJlbnQiLz4KICA8cGF0aCBkPSJtMTMgNmg2djdoN3Y2aC03djdoLTZ2LTdoLTd2LTZoN3oiIGZpbGw9IiNmZmYiLz4KPC9zdmc+)
+![size](https://img.shields.io/badge/image_size-345MB-green?color=%2338ad2d)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)![pulls](https://img.shields.io/docker/pulls/11notes/joplin?color=2b75d6)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)[<img src="https://img.shields.io/github/issues/11notes/docker-joplin?color=7842f5">](https://github.com/11notes/docker-joplin/issues)![5px](https://raw.githubusercontent.com/11notes/static/refs/heads/master/img/markdown/transparent5x2px.png)![swiss_made](https://img.shields.io/badge/Swiss_Made-FFFFFF?labelColor=FF0000&logo=data:image/svg%2bxml;base64,PHN2ZyB2ZXJzaW9uPSIxIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDMyIDMyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxyZWN0IHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0idHJhbnNwYXJlbnQiLz4KICA8cGF0aCBkPSJtMTMgNmg2djdoN3Y2aC03djdoLTZ2LTdoLTd2LTZoN3oiIGZpbGw9IiNmZmYiLz4KPC9zdmc+)
 
-Run joplin smaller, lightweight and more secure
+run joplin rootless and distroless.
 
 # INTRODUCTION 📢
 
 [Joplin](https://github.com/laurent22/joplin) (created by [laurent22](https://github.com/laurent22)) is a free, open source note taking and to-do application, which can handle a large number of notes organised into notebooks. The notes are searchable, can be copied, tagged and modified either from the applications directly or from your own text editor. The notes are in Markdown format.
 
 # SYNOPSIS 📖
-**What can I do with this?** This image will give you a rootless and lightweight Joplin (**SERVER** not client!) installation directly compiled from source and with a few custom optimizations.
+**What can I do with this?** This image will run Joplin (**SERVER** not client!) [rootless](https://github.com/11notes/RTFM/blob/main/linux/container/image/rootless.md) and [distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md) for more security and convenience.
 
 # UNIQUE VALUE PROPOSITION 💶
 **Why should I run this image and not the other image(s) that already exist?** Good question! Because ...
 
 > [!IMPORTANT]
 >* ... this image runs [rootless](https://github.com/11notes/RTFM/blob/main/linux/container/image/rootless.md) as 1000:1000
+>* ... this image has no shell since it is [distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md)
 >* ... this image is auto updated to the latest version via CI/CD
 >* ... this image is built and compiled from source
 >* ... this image has a health check
@@ -31,10 +32,8 @@ Below you find a comparison between this image and the most used or original one
 
 | **image** | **size on disk** | **init default as** | **[distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md)** | supported architectures
 | ---: | ---: | :---: | :---: | :---: |
-| 11notes/joplin | 490MB | 1000:1000 | ❌ | amd64, arm64 |
+| 11notes/joplin | 345MB | 1000:1000 | ✅ | amd64, arm64 |
 | joplin/server | 816MB | 1001:1001 | ❌ | amd64, arm64 |
-
-**Why is this image not distroless?** Because the developers of this app need to dynamically load modules into node and that only works with dynamic loading enabled, which is only possible in a dynamic linked binary.
 
 # VOLUMES 📁
 * **/joplin/etc** - Directory of your SAML configuration files
@@ -65,6 +64,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       SAML_ENABLED: true
       DISABLE_BUILTIN_LOGIN_FLOW: true
+      DELETE_EXPIRED_SESSIONS_SCHEDULE: ""
       SAML_IDP_XML: |-
         <md:EntityDescriptor entityID="https://${SSO_FQDN}/realms/${SSO_REALM}">
           <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
@@ -203,11 +203,14 @@ docker pull quay.io/11notes/joplin:3.7.24
 * [11notes/joplin](https://github.com/11notes/docker-joplin)
 
 # PARENT IMAGE 🏛️
-* [node:lts-stable](${{ json_readme_parent_url }})
+> [!IMPORTANT]
+>This image is not based on another image but uses [scratch](https://hub.docker.com/_/scratch) as the starting layer.
+>The image consists of the following distroless layers that were added:
+>* [11notes/distroless:localhealth](https://github.com/11notes/docker-distroless/blob/master/localhealth.dockerfile) - app to execute HTTP requests only on 127.0.0.1
+>* 11notes/distroless:noded
 
 # BUILT WITH 🧰
 * [joplin](https://github.com/laurent22/joplin)
-* [11notes/util](https://github.com/11notes/docker-util)
 
 # GENERAL TIPS 📌
 > [!TIP]
@@ -217,4 +220,4 @@ docker pull quay.io/11notes/joplin:3.7.24
 # ElevenNotes™️
 This image is provided to you at your own risk. Always make backups before updating an image to a different version. Check the [releases](https://github.com/11notes/docker-joplin/releases) for breaking changes. If you have any problems with using this image simply raise an [issue](https://github.com/11notes/docker-joplin/issues), thanks. If you have a question or inputs please create a new [discussion](https://github.com/11notes/docker-joplin/discussions) instead of an issue. You can find all my other repositories on [github](https://github.com/11notes?tab=repositories).
 
-*created 21.11.2026, 06:07:38 (CET)*
+*created 12.12.2026, 08:15:57 (CET)*
