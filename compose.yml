@@ -21,6 +21,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       SAML_ENABLED: true
       DISABLE_BUILTIN_LOGIN_FLOW: true
+      DELETE_EXPIRED_SESSIONS_SCHEDULE: ""
       SAML_IDP_XML: |-
         <md:EntityDescriptor entityID="https://${SSO_FQDN}/realms/${SSO_REALM}">
           <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">

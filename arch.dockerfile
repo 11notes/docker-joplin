@@ -4,6 +4,7 @@
 # GLOBAL
   ARG APP_UID=1000 \
       APP_GID=1000 \
+      APP_GO_VERSION=0 \
       BUILD_SRC=laurent22/joplin.git \
       BUILD_ROOT=/joplin
 
@@ -11,13 +12,22 @@
   FROM 11notes/util AS util
   FROM 11notes/util:bin AS util-bin
   FROM 11notes/distroless AS distroless
-  FROM 11notes/distroless:tini AS distroless-tini
+  FROM 11notes/distroless:noded-stable AS distroless-node
   FROM 11notes/distroless:localhealth AS distroless-localhealth
 
 
 # ╔═════════════════════════════════════════════════════╗
 # ║                       BUILD                         ║
 # ╚═════════════════════════════════════════════════════╝
+# :: ENTRYPOINT
+  FROM 11notes/go:${APP_GO_VERSION} AS entrypoint
+  ARG APP_GO_VERSION
+  COPY --from=util-bin / /
+  COPY ./build/go/entrypoint /go/entrypoint
+  RUN set -eux; \
+    eleven go build-entrypoint;
+
+
 # :: JOPLIN
   FROM node:lts-alpine AS build
   COPY --from=util-bin / /
@@ -68,7 +78,9 @@
   RUN set -ex; \
     cd ${BUILD_ROOT}; \
     BUILD_SEQUENCIAL=1 \
-      yarn install --refresh-lockfile --inline-builds;
+      yarn install \
+        --refresh-lockfile \
+        --inline-builds;
 
   RUN set -ex; \
     cd ${BUILD_ROOT}/packages/server; \
@@ -76,30 +88,30 @@
 
   RUN set -ex; \
     cd ${BUILD_ROOT}; \
-    yarn workspaces focus @joplin/server --production;
+    yarn workspaces focus @joplin/server \
+      --production;
 
   RUN set -ex; \
     cd ${BUILD_ROOT}; \
     rm -rf packages/tools; \
-    yarn cache clean --all; \
+    yarn cache clean \
+      --all; \
     find packages -type d \( -name test -o -name tests -o -name __tests__ \) -prune -exec rm -rf {} +; \
     find packages -type f \( -name "*.map" -o -name "*.md" \) -delete;
 
 # :: FILE-SYSTEM
   FROM alpine AS file-system
-  COPY ./rootfs /distroless
   ARG APP_ROOT
   RUN set -ex; \
     mkdir -p /distroless${APP_ROOT}/etc; \
-    mkdir -p /distroless${APP_ROOT}/var; \
-    chmod +x -R /distroless/usr/local/bin;
+    mkdir -p /distroless${APP_ROOT}/var;
 
 
 # ╔═════════════════════════════════════════════════════╗
 # ║                       IMAGE                         ║
 # ╚═════════════════════════════════════════════════════╝
 # :: HEADER
-  FROM node:lts-alpine
+  FROM scratch
 
   # :: default arguments
     ARG TARGETPLATFORM \
@@ -135,9 +147,9 @@
 
   # :: multi-stage
     COPY --from=distroless / /
-    COPY --from=distroless-tini / /
+    COPY --from=distroless-node / /
     COPY --from=distroless-localhealth / /
-    COPY --from=util / /
+    COPY --from=entrypoint /distroless/ /
     COPY --from=build --chown=${APP_UID}:${APP_GID} ${BUILD_ROOT}/packages /opt/joplin
     COPY --from=file-system --chown=${APP_UID}:${APP_GID} /distroless/ /
 
@@ -150,4 +162,4 @@
 
 # :: EXECUTE
   USER ${APP_UID}:${APP_GID}
-  ENTRYPOINT ["/usr/local/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]
+  ENTRYPOINT ["/usr/local/bin/entrypoint"]
