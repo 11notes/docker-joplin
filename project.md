@@ -1,9 +1,10 @@
-${{ content_synopsis }} This image will give you a rootless and lightweight Joplin (**SERVER** not client!) installation directly compiled from source and with a few custom optimizations.
+${{ content_synopsis }} This image will run Joplin (**SERVER** not client!) [rootless](https://github.com/11notes/RTFM/blob/main/linux/container/image/rootless.md) and [distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md) for more security and convenience.
 
 ${{ content_uvp }} Good question! Because ...
 
 ${{ github:> [!IMPORTANT] }}
 ${{ github:> }}* ... this image runs [rootless](https://github.com/11notes/RTFM/blob/main/linux/container/image/rootless.md) as 1000:1000
+${{ github:> }}* ... this image has no shell since it is [distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md)
 ${{ github:> }}* ... this image is auto updated to the latest version via CI/CD
 ${{ github:> }}* ... this image is built and compiled from source
 ${{ github:> }}* ... this image has a health check
@@ -14,8 +15,6 @@ ${{ github:> }}* ... this image is very small
 If you value security, simplicity and optimizations to the extreme, then this image might be for you.
 
 ${{ content_comparison }}
-
-**Why is this image not distroless?** Because the developers of this app need to dynamically load modules into node and that only works with dynamic loading enabled, which is only possible in a dynamic linked binary.
 
 ${{ title_volumes }}
 * **${{ json_root }}/etc** - Directory of your SAML configuration files

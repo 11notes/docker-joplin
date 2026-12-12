@@ -7,13 +7,16 @@
     "version": "3.7.24"
   },
   "readme": {
-    "description": "Run joplin smaller, lightweight and more secure",
+    "description": "run joplin rootless and distroless.",
     "introduction": "[Joplin](https://github.com/laurent22/joplin) (created by [laurent22](https://github.com/laurent22)) is a free, open source note taking and to-do application, which can handle a large number of notes organised into notebooks. The notes are searchable, can be copied, tagged and modified either from the applications directly or from your own text editor. The notes are in Markdown format.",
-    "parent": {
-      "image": "node:lts-stable"
-    },
     "built": {
       "joplin": "https://github.com/laurent22/joplin"
+    },
+    "distroless": {
+      "layers": [
+        "11notes/distroless:localhealth",
+        "11notes/distroless:noded"
+      ]
     },
     "comparison": {
       "images": [
