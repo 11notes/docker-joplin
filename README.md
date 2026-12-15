@@ -30,10 +30,10 @@ If you value security, simplicity and optimizations to the extreme, then this im
 # COMPARISON 🏁
 Below you find a comparison between this image and the most used or original one.
 
-| **image** | **size on disk** | **init default as** | **[distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md)** | supported architectures
-| ---: | ---: | :---: | :---: | :---: |
-| 11notes/joplin | 345MB | 1000:1000 | ✅ | amd64, arm64 |
-| joplin/server | 816MB | 1001:1001 | ❌ | amd64, arm64 |
+| **image** | **size on disk** | **init default as** | **[distroless](https://github.com/11notes/RTFM/blob/main/linux/container/image/distroless.md)** | supported architectures | total CVEs (critical/high/medium)
+| ---: | ---: | :---: | :---: | :---: | :--- |
+| 11notes/joplin | 345MB | 1000:1000 | ✅ | amd64, arm64 | 8/171/97
+| joplin/server | 816MB | 1001:1001 | ❌ | amd64, arm64 | 12/224/152
 
 # VOLUMES 📁
 * **/joplin/etc** - Directory of your SAML configuration files
@@ -220,4 +220,4 @@ docker pull quay.io/11notes/joplin:3.7.24
 # ElevenNotes™️
 This image is provided to you at your own risk. Always make backups before updating an image to a different version. Check the [releases](https://github.com/11notes/docker-joplin/releases) for breaking changes. If you have any problems with using this image simply raise an [issue](https://github.com/11notes/docker-joplin/issues), thanks. If you have a question or inputs please create a new [discussion](https://github.com/11notes/docker-joplin/discussions) instead of an issue. You can find all my other repositories on [github](https://github.com/11notes?tab=repositories).
 
-*created 12.12.2026, 08:18:23 (CET)*
+*created 15.12.2026, 13:38:12 (CET)*
