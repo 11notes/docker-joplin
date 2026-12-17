@@ -4,9 +4,12 @@
 # GLOBAL
   ARG APP_UID=1000 \
       APP_GID=1000 \
-      APP_GO_VERSION=0 \
-      BUILD_SRC=laurent22/joplin.git \
-      BUILD_ROOT=/joplin
+      APP_GO_VERSION=0
+
+# APP
+  ARG BUILD_SRC=https://github.com/laurent22/joplin.git \
+      BUILD_ROOT=/src \
+      BUILD_IMAGE=lts-alpine
 
 # :: FOREIGN IMAGES
   FROM 11notes/util AS util
@@ -14,6 +17,49 @@
   FROM 11notes/distroless AS distroless
   FROM 11notes/distroless:noded-stable AS distroless-node
   FROM 11notes/distroless:localhealth AS distroless-localhealth
+
+
+# ╔═════════════════════════════════════════════════════╗
+# ║                      SOURCE                         ║
+# ╚═════════════════════════════════════════════════════╝
+  FROM node:${BUILD_IMAGE} AS source
+  ARG BUILD_SRC \
+      APP_VERSION \
+      BUILD_ROOT
+  COPY --from=util / /
+
+  RUN set -ex; \
+    eleven cve prepare;
+
+  RUN set -ex; \
+    eleven git clone ${BUILD_SRC} v${APP_VERSION} ${BUILD_ROOT};
+
+  COPY ./build/joplin ${BUILD_ROOT}
+
+  RUN set -ex; \
+    cd ${BUILD_ROOT}/packages; \
+    for PACKAGE in *; do \
+      case ${PACKAGE} in \
+        turndown|turndown-plugin-gfm|fork-htmlparser2|server|fork-sax|fork-uslug|htmlpack|renderer|tools|utils|lib);; \
+        *) rm -rf ${BUILD_ROOT}/packages/${PACKAGE};; \
+      esac; \
+    done;
+
+  RUN set -ex; \
+    # remove onenote-converter
+    FILE=${BUILD_ROOT}/packages/lib/package.json; \
+    sed -i '/onenote-converter/d' \
+      "${FILE}"; \
+    if grep -n 'onenote-converter' "${FILE}"; then exit 1; fi;
+
+  RUN set -ex; \
+    # fix most CVE
+    GRYPE_SKIP="sharp,tar@6" GRYPE_ALLOW_MAJOR="tar" eleven cve node ${BUILD_ROOT};
+
+  RUN set -ex; \
+    cd ${BUILD_ROOT}; \
+    # fix es5 pinning
+    node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8')),r=(p.resolutions??={});for(const k of Object.keys(r))if(k.startsWith('es5-ext@'))r[k]='0.10.64';r['es5-ext']='0.10.64';fs.writeFileSync('package.json',JSON.stringify(p,null,2))";
 
 
 # ╔═════════════════════════════════════════════════════╗
@@ -29,39 +75,23 @@
 
 
 # :: JOPLIN
-  FROM node:lts-alpine AS build
+  FROM node:${BUILD_IMAGE} AS build
   COPY --from=util-bin / /
+  COPY --from=source /src /src
   ARG APP_VERSION \
       BUILD_SRC \
       BUILD_ROOT
 
-  ENV NODE_OPTIONS="--max-old-space-size=61440"
-
   RUN set -ex; \
     apk --update --no-cache add \
       git \
+      grep \
       python3;
-
-  RUN set -ex; \
-    eleven git clone ${BUILD_SRC} v${APP_VERSION};
 
   RUN set -ex; \
     npm install -g npm; \
     npm install -g corepack; \
     corepack enable;
-
-  RUN set -ex; \
-    cd ${BUILD_ROOT}/packages; \
-    for PACKAGE in *; do \
-      case ${PACKAGE} in \
-        turndown|turndown-plugin-gfm|fork-htmlparser2|server|fork-sax|fork-uslug|htmlpack|renderer|tools|utils|lib);; \
-        *) rm -rf ${BUILD_ROOT}/packages/${PACKAGE};; \
-      esac; \
-    done;
-
-  RUN set -ex; \
-    cd ${BUILD_ROOT}; \
-    sed -i '/onenote-converter/d' ./packages/lib/package.json;
 
   RUN set -ex; \
     cd ${BUILD_ROOT}; \
@@ -90,6 +120,12 @@
     cd ${BUILD_ROOT}; \
     yarn workspaces focus @joplin/server \
       --production;
+
+  RUN set -ex; \
+    cd ${BUILD_ROOT}; \
+    find . -type d -path '*/node_modules/tar' -prune -exec rm -rf {} +; \
+    cd packages/server; \
+    node -e "const s=require('sqlite3');new s.Database(':memory:').get('select 1',(e)=>{if(e)throw e;console.log('sqlite3 ok')})";
 
   RUN set -ex; \
     cd ${BUILD_ROOT}; \
