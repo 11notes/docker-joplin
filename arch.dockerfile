@@ -55,7 +55,7 @@
   RUN set -ex; \
     ## fix most CVE
     GRYPE_SKIP="sharp,tar@6" \
-    GRYPE_ALLOW_MAJOR="html-minifier,linkify-it,ip-address,markdown-it,image-size" \
+    GRYPE_ALLOW_MAJOR="html-minifier,linkify-it,ip-address,markdown-it,image-size,tough-cookie" \
       eleven cve node ${BUILD_ROOT};
 
   RUN set -ex; \

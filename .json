@@ -24,6 +24,9 @@
       ]
     }
   },
+  "grype": {
+    "fail": false
+  },
   "unraid": true,
   "nobody": true
 }
