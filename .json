@@ -4,7 +4,7 @@
   "name": "joplin",
   "root": "/joplin",
   "semver": {
-    "version": "3.7.24"
+    "version": "3.7.27"
   },
   "readme": {
     "description": "run joplin rootless and distroless.",
